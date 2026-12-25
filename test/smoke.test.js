@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import wranglerText from '../wrangler.jsonc?raw'
+import stubText from './auth-stub/wrangler.jsonc?raw'
 import notFound from '../public/404.html?raw'
 
 const config = JSON.parse(wranglerText.replace(/^\s*\/\/.*$/gm, ''))
@@ -15,4 +16,8 @@ test('only admin and API paths run the Worker first', () => {
 
 test('sign-in is bound to the auth Worker', () => {
   expect(config.services).toEqual([{ binding: 'AUTH', service: 'auth', entrypoint: 'AuthService' }])
+})
+
+test('the fake sign-in Worker cannot be deployed', () => {
+  expect(stubText).toContain('"account_id": "00000000000000000000000000000000"')
 })

@@ -1,0 +1,10 @@
+{
+  // local only: the name must match the service binding in ../../wrangler.jsonc
+  "name": "auth",
+  // a fake account: deploying this by mistake would replace the real sign-in with one that lets anyone in
+  "account_id": "00000000000000000000000000000000",
+  "main": "index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "dev": { "host": "auth.localhost:8791", "port": 8791 }
+}

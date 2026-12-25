@@ -1,0 +1,4 @@
+# copy to .dev.vars (gitignored). Local values only: use a throwaway key pair, never the production one
+AUTH_ORIGIN=http://auth.localhost:8791
+VAPID_PUBLIC_KEY=<public half, 87 base64url characters>
+VAPID_PRIVATE_JWK=<private JWK as one line of JSON>
