@@ -250,7 +250,7 @@ function line(installId, op, result, note) {
   else if (kind === 'gone') add(`gone ✗ ${status}: the device unsubscribed`)
   else add(`failed ✗ ${status}${reason ? `: ${reason}` : ''}`)
   const ack = ACK[op]
-  if (reports[ack]) add(`${ack} ✓`)
+  if (reports[ack]) add(`${ack} ✓${reports[ack].detail ? ` (${reports[ack].detail})` : ''}`)
   else if (kind === 'accepted') add(`${ack} …`, true)
   if (reports.clicked) add(`tapped ✓ (${reports.clicked.detail || 'body'})`)
   else if (kind === 'accepted' && op !== 'delete') add('tapped –', true)
@@ -341,6 +341,11 @@ function card(message) {
   const target = () => el('select', {},
     el('option', { value: '' }, `Everyone who got it (${live.length})`),
     ...got.map((i) => el('option', { value: i.id, disabled: i.status !== 'active' }, i.status === 'active' ? who(i) : `${who(i)} (gone)`)))
+  // Safari ignores close() on a notification younger than about 30 seconds
+  const tooSoon = (list) => {
+    const age = Math.round((Date.now() - message.updated_at) / 1000)
+    return age < 32 && list.some((i) => i.platform === 'ios') && !confirm(`An iPhone got this ${age}s ago. For the first 30 seconds it keeps the old copy on screen too. Send anyway?`)
+  }
   const chosen = (select) => (select.value ? live.filter((i) => i.id === select.value) : live)
 
   const editButton = el('button', { type: 'button', disabled: !live.length }, 'Edit')
@@ -367,6 +372,7 @@ function card(message) {
       el('div', { className: 'actions' }, submit))
     form.onsubmit = (event) => {
       event.preventDefault()
+      if (tooSoon(chosen(select))) return
       run(async () => {
         submit.disabled = true
         try {
@@ -402,6 +408,7 @@ function card(message) {
     const submit = el('button', { type: 'button' }, 'Delete from devices')
     submit.onclick = () => run(async () => {
       const list = chosen(select)
+      if (tooSoon(list)) return
       const groups = ['quiet', 'replace']
         .map((m) => ({ mode: m, ids: list.filter((i) => (mode.value || (i.platform === 'ios' ? 'replace' : 'quiet')) === m).map((i) => i.id) }))
         .filter((g) => g.ids.length)

@@ -36,9 +36,12 @@ async function openUrl(path) {
   await self.clients.openWindow(path)
 }
 
+const replacesByTag = 'renotify' in Notification.prototype
 const deps = {
   // Safari sets `tag` but does not replace by it, and has no `renotify` (webkit.org/b/258922)
-  replacesByTag: 'renotify' in Notification.prototype,
+  replacesByTag,
+  // WebKit's Notification::close() silently does nothing for about the first 30 seconds
+  closeMinAge: replacesByTag ? 0 : 30000,
   report,
   openUrl,
   setBadge: (n) => self.navigator.setAppBadge?.(n),

@@ -37,7 +37,7 @@ describe('handlePush', () => {
     expect(reg.showNotification).toHaveBeenCalledWith('Hi', {
       body: 'B',
       tag: 'm1',
-      data: { id: 'm1', installId: 'i1', rev: 1, url: '/app/x' },
+      data: { id: 'm1', installId: 'i1', rev: 1, url: '/app/x', at: expect.any(Number) },
       icon: '/app/icons/icon-192.png',
       badge: '/app/icons/badge-96.png',
       image: '/app/img/sample-1.png',
@@ -63,6 +63,15 @@ describe('handlePush', () => {
     await handlePush(reg, msg({ op: 'edit', rev: 2, title: 'New' }), deps)
     expect(titles(reg)).toEqual(['Other', 'New'])
     expect(kinds(deps)).toEqual(['edited'])
+  })
+
+  test.each([['edit', 5, 1], ['edit', 40, 0], ['delete', 5, 1], ['delete', 40, 0]])('%s of a copy shown %ds ago reports %d left behind', async (op, age, left) => {
+    const deps = fakeDeps()
+    const copy = { ...old, data: { id: 'm1', at: Date.now() - age * 1000 }, close: vi.fn() }
+    await handlePush(fakeReg([copy, other]), msg({ op, rev: 2 }), { ...deps, closeMinAge: 30000 })
+    const { kind, detail } = deps.report.mock.calls[0][0]
+    expect(kind).toBe(op === 'edit' ? 'edited' : 'deleted')
+    expect(detail).toBe(left ? '1 old copy too new to close' : undefined)
   })
 
   test('edit leaves the old one to the tag where the browser replaces by it', async () => {

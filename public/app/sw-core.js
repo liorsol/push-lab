@@ -10,12 +10,17 @@ const safe = async (fn) => {
   } catch {}
 }
 
-async function closeMatches(reg, id) {
+// returns how many are younger than minAge, which close() leaves on screen without an error
+async function closeMatches(reg, id, minAge = 0) {
+  let left = 0
   await safe(async () => {
     for (const n of await reg.getNotifications()) {
-      if (n.data?.id ? n.data.id === id : n.tag === id) await safe(() => n.close())
+      if (n.data?.id ? n.data.id !== id : n.tag !== id) continue
+      if (Date.now() - n.data?.at < minAge) left++
+      await safe(() => n.close())
     }
   })
+  return left
 }
 
 // tries each [title, options] until one shows; returns the first error
@@ -32,7 +37,7 @@ async function show(reg, ...attempts) {
   return error
 }
 
-export async function handlePush(reg, payload, { report, setBadge, saveReceived, playSound, replacesByTag }) {
+export async function handlePush(reg, payload, { report, setBadge, saveReceived, playSound, replacesByTag, closeMinAge }) {
   const { op, mode, id, installId, rev, title, body, options = {} } = payload || {}
   const ids = { installId, messageId: id, rev }
   const fail = (e) => safe(() => report({ ...ids, kind: 'error', detail: String(e?.message ?? e).slice(0, 200) }))
@@ -44,10 +49,10 @@ export async function handlePush(reg, payload, { report, setBadge, saveReceived,
   }
 
   // where the tag replaces, closing first would make every edit alert as if it were new
-  if (op === 'delete' || (op === 'edit' && !replacesByTag)) await closeMatches(reg, id)
+  const left = op === 'delete' || (op === 'edit' && !replacesByTag) ? await closeMatches(reg, id, closeMinAge) : 0
 
   let error
-  const data = { id, installId, rev, url: options?.url }
+  const data = { id, installId, rev, url: options?.url, at: Date.now() }
   const base = { tag: id, data, icon: ICON, badge: BADGE }
   if (op !== 'delete') {
     const extra = Object.fromEntries(PASSED.filter((k) => options?.[k] !== undefined).map((k) => [k, options[k]]))
@@ -58,7 +63,7 @@ export async function handlePush(reg, payload, { report, setBadge, saveReceived,
   }
 
   await Promise.all([
-    error ? fail(error) : safe(() => report({ ...ids, kind: KINDS[op] })),
+    error ? fail(error) : safe(() => report({ ...ids, kind: KINDS[op], ...(left && { detail: `${left} old ${left > 1 ? 'copies' : 'copy'} too new to close` }) })),
     safe(() => saveReceived({ id, rev, op, title, body, at: Date.now() })),
     op !== 'delete' && options?.badge != null && safe(() => setBadge(options.badge)),
     op !== 'delete' && options?.appSound != null && safe(() => playSound(options.appSound)),
