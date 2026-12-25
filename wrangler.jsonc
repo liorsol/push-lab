@@ -1,0 +1,19 @@
+{
+  "name": "push-lab",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "dev": { "host": "push.localhost:8790" },
+  "routes": [{ "pattern": "push.liorsolomon.com", "custom_domain": true }],
+  "vars": {
+    "AUTH_ORIGIN": "https://auth.liorsolomon.com",
+    "SERVICE_ID": "push",
+    "VAPID_SUBJECT": "https://push.liorsolomon.com",
+    "VAPID_PUBLIC_KEY": "BPbqRZMxqMHYJD59W9phE7Fw-Ts7Vvb_wblJOS_GIwnYw8mwLD9mgMdEbUDRTErHgfd_A9AlWE_nQUSo4p5zlAQ",
+    "WRITE_BUDGET": "3000"
+  },
+  // only real routes run the Worker; any other path gets public/404.html without invoking it
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/admin", "/admin/*", "/api/*", "/_auth/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "general", "database_id": "bdda385d-d4df-4f4a-b97e-ad590fed1820", "migrations_dir": "migrations" }],
+  "services": [{ "binding": "AUTH", "service": "auth", "entrypoint": "AuthService" }]
+}
