@@ -69,7 +69,7 @@ const who = (i) => {
 }
 const nameOf = (id) => {
   const i = installs.find((x) => x.id === id)
-  return i ? who(i) : `removed ${String(id).slice(0, 6)}`
+  return i ? who(i) : `${String(id).slice(0, 6)} (removed)`
 }
 const experimentName = (id) => experiments.find((e) => e.id === id)?.name ?? id
 
@@ -547,7 +547,7 @@ function markdown() {
   const safe = (text) => text.replace(/[\\|`*_[\]]/g, '\\$&').replace(/</g, '&lt;').replace(/\s+/g, ' ')
   const row = (cells) => `| ${cells.join(' | ')} |`
   return [
-    row(['Experiment', ...installs.map((i) => safe(who(i)))]),
+    row(['Experiment', ...installs.map((i) => safe(plain(who(i))))]),
     row(['---', ...installs.map(() => '---')]),
     ...experiments.map((e) => row([e.name, ...installs.map((i) => {
       const { verdict, note } = cellValue(e.id, i.id)

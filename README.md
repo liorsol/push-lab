@@ -17,5 +17,3 @@ Sign-in is faked by `test/auth-stub/`, a stand-in `auth` Worker that is never de
 4. In another: `npm run dev`
 
 The app is at http://push.localhost:8790/app/ and the admin at http://push.localhost:8790/admin/. Two processes are needed: with both configs in one `wrangler dev`, only the first Worker gets a port, and the sign-in page needs its own.
-
-Design: [docs/superpowers/specs/2026-12-24-push-lab-design.md](docs/superpowers/specs/2026-12-24-push-lab-design.md)

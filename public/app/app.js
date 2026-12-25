@@ -156,11 +156,12 @@ function sync() {
 }
 
 function save(form, permission) {
+  // read now: run() redraws the form with the saved name
+  const name = form.nickname.value.trim()
   return run(async () => {
     const answer = await permission
     if (answer === 'denied') return
     if (answer !== 'granted') throw new Error('No answer was given. Tap the button to be asked again.')
-    const name = form.nickname.value.trim()
     if (!name) throw new Error('Type a nickname first.')
     await register(name, await subscribe())
     connected = true

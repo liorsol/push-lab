@@ -37,6 +37,8 @@ async function openUrl(path) {
 }
 
 const deps = {
+  // Safari sets `tag` but does not replace by it, and has no `renotify` (webkit.org/b/258922)
+  replacesByTag: 'renotify' in Notification.prototype,
   report,
   openUrl,
   setBadge: (n) => self.navigator.setAppBadge?.(n),

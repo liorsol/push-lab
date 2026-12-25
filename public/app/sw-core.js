@@ -32,7 +32,7 @@ async function show(reg, ...attempts) {
   return error
 }
 
-export async function handlePush(reg, payload, { report, setBadge, saveReceived, playSound }) {
+export async function handlePush(reg, payload, { report, setBadge, saveReceived, playSound, replacesByTag }) {
   const { op, mode, id, installId, rev, title, body, options = {} } = payload || {}
   const ids = { installId, messageId: id, rev }
   const fail = (e) => safe(() => report({ ...ids, kind: 'error', detail: String(e?.message ?? e).slice(0, 200) }))
@@ -43,7 +43,8 @@ export async function handlePush(reg, payload, { report, setBadge, saveReceived,
     return fail('unreadable payload')
   }
 
-  if (op !== 'show') await closeMatches(reg, id)
+  // where the tag replaces, closing first would make every edit alert as if it were new
+  if (op === 'delete' || (op === 'edit' && !replacesByTag)) await closeMatches(reg, id)
 
   let error
   const data = { id, installId, rev, url: options?.url }

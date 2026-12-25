@@ -65,6 +65,16 @@ describe('handlePush', () => {
     expect(kinds(deps)).toEqual(['edited'])
   })
 
+  test('edit leaves the old one to the tag where the browser replaces by it', async () => {
+    const note = { ...old, close: vi.fn() }
+    const reg = { getNotifications: vi.fn(async () => [note]), showNotification: vi.fn(async () => {}) }
+    await handlePush(reg, msg({ op: 'edit', rev: 2 }), { ...fakeDeps(), replacesByTag: true })
+    expect(note.close).not.toHaveBeenCalled()
+    expect(reg.showNotification).toHaveBeenCalledWith('Hi', expect.objectContaining({ tag: 'm1' }))
+    await handlePush(reg, msg({ op: 'delete', mode: 'quiet' }), { ...fakeDeps(), replacesByTag: true })
+    expect(note.close).toHaveBeenCalled()
+  })
+
   test('edit after the user dismissed the original still shows', async () => {
     const reg = fakeReg()
     await handlePush(reg, msg({ op: 'edit' }), fakeDeps())
