@@ -11,7 +11,7 @@ export const EXPERIMENTS = [
   experiment('silent', 'Silent', 'No sound and no vibration.', 'Quiet', 'You should not have heard me.', { silent: true }),
   experiment('app-sound', 'App sound', 'Keep the app open and tap "Allow sounds". The app plays its own tone.', 'Listen', 'The app plays the second tone.', { appSound: 1 }),
   experiment('badge', 'Icon badge', 'The number 7 on the app icon.', 'Badge', 'Check the app icon for a 7.', { badge: 7 }),
-  experiment('open-url', 'Open a page on tap', 'Tapping opens the app with ?from=notification in the address.', 'Tap me', 'I open a specific page.', { url: '/app/?from=notification' }),
+  experiment('open-url', 'Open a page on tap', 'Tapping opens the app, which then says "Opened from a notification".', 'Tap me', 'I open a specific page.', { url: '/app/?from=notification' }),
   experiment('actions', 'Two buttons', 'Two buttons under the text. The log shows which one was tapped.', 'Yes or no?', 'Pick a button.', { actions: [{ action: 'yes', title: 'Yes' }, { action: 'no', title: 'No' }] }),
   experiment('sticky', 'Stays on screen', 'It stays until you dismiss it.', 'Still here', 'Dismiss me yourself.', { requireInteraction: true }),
   experiment('ttl', 'Expiry', 'Put the phone offline, send, wait a minute, reconnect. Nothing should arrive.', 'Short-lived', 'I expire after 30 seconds.', { ttl: 30 }),

@@ -1,1 +1,75 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Push lab</title><p>Push lab app (placeholder)</p>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d8d8d4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <title>Push lab</title>
+  <link rel="manifest" href="/app/manifest.webmanifest">
+  <link rel="icon" href="/app/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/app/icons/apple-180.png">
+  <link rel="stylesheet" href="/app/style.css">
+  <script type="module" src="/app/app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Push lab</h1>
+    <p>A test app that lets this device receive experimental notifications, to see what they really do.</p>
+  </header>
+  <p class="note" id="from-push" hidden>Opened from a notification</p>
+  <noscript><p class="card">This app needs JavaScript.</p></noscript>
+
+  <section class="card" data-state="install" hidden>
+    <h2>Add it to your Home Screen</h2>
+    <p>iPhone and iPad allow notifications only for apps on the Home Screen.</p>
+    <ol>
+      <li>Tap <b>Share</b> (the square with an arrow).</li>
+      <li>Choose <b>Add to Home Screen</b>.</li>
+      <li>Open <b>Push lab</b> from the new icon.</li>
+    </ol>
+  </section>
+
+  <section class="card" data-state="unsupported" hidden>
+    <h2>This browser can't receive notifications</h2>
+    <p>Open this page in a current Chrome, Edge, Firefox or Safari, outside private browsing. An iPhone needs iOS 16.4 or later.</p>
+  </section>
+
+  <section class="card" data-state="denied" hidden>
+    <h2>Notifications are blocked</h2>
+    <p id="unblock"></p>
+    <button type="button" class="primary" id="recheck">Check again</button>
+  </section>
+
+  <form class="card" id="join" data-state="new" hidden>
+    <label for="join-name">Nickname for this device</label>
+    <input id="join-name" name="nickname" dir="auto" maxlength="40" required autocomplete="off" enterkeyhint="go" placeholder="Kitchen phone">
+    <button class="primary">Turn on notifications</button>
+  </form>
+
+  <section class="card" data-state="registered" hidden>
+    <p class="status" id="status" role="status"></p>
+    <p>This device is <code id="short-id"></code></p>
+    <form id="rename">
+      <label for="rename-name">Nickname</label>
+      <div class="row">
+        <input id="rename-name" name="nickname" dir="auto" maxlength="40" required autocomplete="off" enterkeyhint="done">
+        <button>Save</button>
+      </div>
+    </form>
+  </section>
+
+  <p class="note" id="problem" role="alert" hidden></p>
+  <button type="button" class="primary" id="retry" hidden>Try again</button>
+
+  <button type="button" id="install" data-state="new registered" hidden>Install app</button>
+  <button type="button" id="sounds" data-state="registered" hidden>Allow sounds</button>
+
+  <section data-state="registered new denied" id="history" hidden>
+    <h2>Last received</h2>
+    <ul id="received"></ul>
+  </section>
+</main>
+</body>
+</html>

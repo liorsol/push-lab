@@ -1,0 +1,63 @@
+:root {
+  color-scheme: light dark;
+  --bg: #d8d8d4;
+  --card: #fff;
+  --ink: #000;
+  --soft: #444;
+  --line: #000;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #000; --card: #161615; --ink: #fff; --soft: #d8d8d4; --line: #d8d8d4; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  overflow-wrap: anywhere;
+}
+main {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+h1 { margin: 0 0 4px; font-size: 2rem; line-height: 1.1; }
+h2 { margin: 0 0 8px; font-size: 1.1rem; }
+p { margin: 0; }
+ol { margin: 12px 0 0; padding-left: 20px; }
+li { margin: 4px 0; }
+.card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+}
+form, section.card:not([hidden]) { display: flex; flex-direction: column; gap: 10px; }
+label { font-weight: 600; }
+input, button {
+  font: inherit;
+  min-height: 48px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+}
+input { width: 100%; min-width: 0; padding: 0 12px; background: transparent; }
+button { padding: 0 16px; background: var(--card); font-weight: 600; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: wait; }
+button.primary { background: #ffe600; border-color: #000; color: #000; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.row { display: flex; gap: 8px; }
+.row button { flex: none; }
+.status { align-self: flex-start; font-weight: 700; padding: 4px 10px; border: 2px solid var(--line); border-radius: 6px; }
+.status.ready { background: #ffe600; border-color: #000; color: #000; }
+.note { border-left: 6px solid var(--ink); padding: 4px 0 4px 12px; font-weight: 600; }
+code { font: 700 1.1em ui-monospace, Menlo, monospace; }
+ul { list-style: none; margin: 0; padding: 0; }
+#received li { border-top: 1px solid var(--line); margin: 0; padding: 10px 0; }
+#received b, #received span { display: block; }
+#received small { color: var(--soft); }
