@@ -151,8 +151,10 @@ describe('flow', () => {
     await deliver(id, [phone.id], 'delete', { mode: 'quiet' })
     expect(await phone.decrypt(pushes[2].body)).toMatchObject({ op: 'delete', mode: 'quiet' })
 
-    expect((await call('POST', '/api/app/events', { installId: phone.id, messageId: id, kind: 'shown' }, { signedIn: false })).status).toBe(204)
-    expect((await events(`?message=${id}&install=${phone.id}`)).map((e) => e.kind)).toEqual(['shown', 'accepted', 'accepted', 'accepted'])
+    expect((await call('POST', '/api/app/events', { installId: phone.id, messageId: id, rev: 2, kind: 'shown' }, { signedIn: false })).status).toBe(204)
+    const log = await events(`?message=${id}&install=${phone.id}`)
+    expect(log.map((e) => e.kind)).toEqual(['shown', 'accepted', 'accepted', 'accepted'])
+    expect(JSON.parse(log[0].detail)).toEqual({ rev: 2 })
     const [listed] = await (await call('GET', '/api/admin/messages')).json()
     expect(listed).toMatchObject({ id, rev: 2, recipients: [phone.id] })
 
@@ -225,7 +227,7 @@ describe('refusals', () => {
       { op: 'nope', installIds: [phone.id] }, { op: 'delete', mode: 'x', installIds: [phone.id] }, { op: 'show', installIds: [1] },
     ]) expect((await call('POST', `/api/admin/messages/${id}/deliver`, bad)).status).toBe(400)
 
-    for (const bad of [{ installId: phone.id, kind: 'shown' }, { installId: phone.id, kind: 'accepted', messageId: id }, { kind: 'error' }]) {
+    for (const bad of [{ installId: phone.id, kind: 'shown' }, { installId: phone.id, kind: 'shown', messageId: id, rev: 'x' }, { installId: phone.id, kind: 'accepted', messageId: id }, { kind: 'error' }]) {
       expect((await call('POST', '/api/app/events', bad)).status).toBe(400)
     }
     expect((await call('POST', '/api/app/events', { installId: phone.id, kind: 'error', detail: 'x' })).status).toBe(204)

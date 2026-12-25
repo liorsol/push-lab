@@ -1,0 +1,71 @@
+:root {
+  --bg: #d8d8d4;
+  --panel: #fff;
+  --ink: #000;
+  --dim: #4a4a47;
+  --line: #9b9b96;
+  --yellow: #ffe600;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121211;
+    --panel: #20201f;
+    --ink: #fff;
+    --dim: #b4b4ae;
+    --line: #5c5c58;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0 auto; max-width: 66rem; padding: 0 12px 48px; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; overflow-wrap: anywhere; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; }
+h1 { font-size: 20px; margin: 0; }
+nav { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--ink); margin-bottom: 12px; }
+nav button { border: 0; padding-inline: 2px; }
+button, input, select, textarea { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 2px; min-height: 44px; padding: 6px 10px; }
+input, select, textarea { width: 100%; min-width: 0; font-size: 16px; }
+input[type=checkbox], input[type=radio] { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; accent-color: var(--yellow); }
+button { cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+nav button[aria-current], .go { background: var(--yellow); color: #000; font-weight: 700; }
+.go { border-color: #000; min-width: 9rem; }
+label { display: block; margin: 8px 0; font-weight: 600; }
+label > input, label > select, label > textarea { display: block; font-weight: 400; margin-top: 2px; }
+.pick { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-weight: 400; cursor: pointer; }
+fieldset { border: 0; border-top: 1px solid var(--line); margin: 12px 0; padding: 0; min-width: 0; }
+legend { font-weight: 700; padding: 0 6px 0 0; }
+.row { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); column-gap: 10px; }
+.pair > label { display: flex; flex-direction: column; justify-content: end; }
+summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 700; }
+em { font-style: normal; font-weight: 400; font-size: 12px; border: 1px solid var(--line); padding: 0 4px; white-space: nowrap; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+.hint, .look, time, .dim { color: var(--dim); }
+.hint { font-size: 13px; margin: 4px 0; }
+.look { border-left: 4px solid var(--ink); padding-left: 8px; }
+.panel { background: var(--panel); border: 1px solid var(--line); padding: 12px; margin: 8px 0; }
+#installs li { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); }
+#installs .pick { flex: 1; min-width: 0; }
+.actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.progress li, #events li { border-top: 1px solid var(--line); padding: 6px 0; }
+.progress li span { margin-right: 14px; display: inline-block; }
+.cards h2 { font-size: 16px; margin: 0; }
+.cards p { margin: 4px 0; white-space: pre-wrap; }
+.kind { font-weight: 700; margin-right: 8px; }
+#events time { display: block; font-size: 13px; }
+#message-list .panel > button { margin: 8px 8px 0 0; }
+.warn { border: 2px solid var(--ink); padding: 8px; font-weight: 600; }
+#notice { border: 2px solid var(--ink); background: var(--panel); padding: 10px; font-weight: 700; position: sticky; top: 4px; z-index: 3; }
+.scroll { overflow-x: auto; padding: 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: 4px; text-align: left; vertical-align: top; }
+thead th { min-width: 130px; }
+tr > :first-child { position: sticky; left: 0; background: var(--panel); z-index: 1; min-width: 120px; max-width: 160px; }
+td button { min-width: 44px; }
+.cell { display: flex; gap: 4px; }
+.cell button:first-child { flex: 1; }
+.cell .has-note { font-weight: 700; border: 2px solid var(--ink); }
+.note-text { display: block; font-size: 12px; color: var(--dim); max-width: 180px; }
+dialog { width: min(26rem, calc(100% - 24px)); background: var(--panel); color: var(--ink); border: 2px solid var(--ink); }
+#markdown { margin-top: 8px; font-family: ui-monospace, monospace; font-size: 13px; }

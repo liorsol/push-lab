@@ -1,1 +1,117 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Push lab admin</title><p>Push lab admin (placeholder)</p>
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Push lab admin</title>
+<link rel="icon" href="/app/icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="admin.js"></script>
+
+<header>
+  <h1>push-lab</h1>
+  <form method="post" action="/_auth/logout"><button>Sign out</button></form>
+</header>
+<nav aria-label="Sections">
+  <button data-tab="send" aria-current="page">Send</button>
+  <button data-tab="messages">Messages</button>
+  <button data-tab="log">Log</button>
+  <button data-tab="results">Results</button>
+</nav>
+<p id="notice" role="alert" hidden></p>
+
+<main>
+  <section id="send">
+    <form id="form" class="panel">
+      <label>Experiment <select id="experiment"></select></label>
+      <p class="look">Watch for: <span id="look"></span></p>
+
+      <fieldset>
+        <legend>To</legend>
+        <label class="pick"><input type="radio" name="to" value="all" checked> <span>Everyone active (<span id="active-count">0</span>)</span></label>
+        <label class="pick"><input type="radio" name="to" value="some"> <span>Chosen devices</span></label>
+        <ul id="installs"></ul>
+      </fieldset>
+
+      <label>Title <input id="title" dir="auto" required maxlength="200"></label>
+      <label>Body <textarea id="body" dir="auto" rows="2" maxlength="1000"></textarea></label>
+      <p class="hint">{nickname} and {id} are replaced for each device.</p>
+
+      <details id="more">
+        <summary>Image, buttons, badge, link, expiry, priority</summary>
+        <label><span>Image <em>iPhone ignores this</em></span>
+          <input id="image" list="samples" placeholder="/app/img/… or https://…"></label>
+        <datalist id="samples"><option value="/app/img/sample-1.png"><option value="/app/img/sample-2.png"></datalist>
+        <fieldset>
+          <legend>Buttons <em>iPhone ignores these</em></legend>
+          <div class="pair">
+            <label>Button 1 ID <input id="action1" maxlength="40"></label>
+            <label>Button 1 text <input id="actionTitle1" dir="auto" maxlength="40"></label>
+          </div>
+          <div class="pair">
+            <label>Button 2 ID <input id="action2" maxlength="40"></label>
+            <label>Button 2 text <input id="actionTitle2" dir="auto" maxlength="40"></label>
+          </div>
+        </fieldset>
+        <label class="pick"><input type="checkbox" id="silent"> <span>Silent</span></label>
+        <label class="pick"><input type="checkbox" id="requireInteraction"> <span>Stay on screen <em>iPhone ignores this</em></span></label>
+        <label class="pick"><input type="checkbox" id="renotify"> <span>Alert again on edit <em>iPhone ignores this</em></span></label>
+        <div class="pair">
+          <label>App sound (app open)
+            <select id="appSound"><option value="">None</option><option value="0">Tone 1</option><option value="1">Tone 2</option><option value="2">Tone 3</option></select></label>
+          <label>Icon badge <input id="badge" type="number" min="0" step="1" inputmode="numeric"></label>
+          <label>Page to open on tap <input id="url" placeholder="/app/" maxlength="500"></label>
+          <label>Expiry, seconds <input id="ttl" type="number" min="0" max="2419200" step="1" placeholder="3600" inputmode="numeric"></label>
+          <label>Urgency
+            <select id="urgency"><option value="">Default (normal)</option><option>very-low</option><option>low</option><option>normal</option><option>high</option></select></label>
+          <label>Topic <input id="topic" maxlength="32" pattern="[A-Za-z0-9_\-]*" title="Letters, digits, - and _"></label>
+        </div>
+      </details>
+
+      <fieldset class="row">
+        <legend>When</legend>
+        <label class="pick"><input type="radio" name="when" value="0" checked> <span>Now</span></label>
+        <label class="pick"><input type="radio" name="when" value="10"> <span>10s</span></label>
+        <label class="pick"><input type="radio" name="when" value="30"> <span>30s</span></label>
+        <label class="pick"><input type="radio" name="when" value="60"> <span>60s</span></label>
+      </fieldset>
+
+      <div class="actions">
+        <span id="countdown" role="status"></span>
+        <button type="button" id="cancel" hidden>Cancel</button>
+        <button id="submit" class="go">Send</button>
+      </div>
+    </form>
+    <div id="sent"></div>
+  </section>
+
+  <section id="messages" hidden>
+    <button type="button" data-refresh>Refresh</button>
+    <ul id="message-list" class="cards"></ul>
+  </section>
+
+  <section id="log" hidden>
+    <div class="pair">
+      <label>Device <select id="log-install"></select></label>
+      <label>Message <select id="log-message"></select></label>
+    </div>
+    <button type="button" data-refresh>Refresh</button>
+    <ol id="events" class="panel"></ol>
+    <button type="button" id="older" hidden>Older</button>
+  </section>
+
+  <section id="results" hidden>
+    <button type="button" data-refresh>Refresh</button>
+    <button type="button" id="copy">Copy as Markdown</button>
+    <span id="copied" role="status"></span>
+    <textarea id="markdown" rows="10" readonly hidden aria-label="Results as Markdown"></textarea>
+    <p class="hint">Tap a cell to cycle: empty, worked, partly, didn't.</p>
+    <div class="scroll panel" id="table"></div>
+  </section>
+</main>
+
+<dialog id="note">
+  <form method="dialog">
+    <label><span id="note-label"></span> <textarea id="note-text" dir="auto" rows="4" maxlength="1000"></textarea></label>
+    <div class="actions"><button value="">Cancel</button><button value="save">Save note</button></div>
+  </form>
+</dialog>

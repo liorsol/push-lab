@@ -43,7 +43,7 @@ describe('handlePush', () => {
       image: '/app/img/sample-1.png',
       renotify: true,
     })
-    expect(deps.report).toHaveBeenCalledWith({ installId: 'i1', messageId: 'm1', kind: 'shown' })
+    expect(deps.report).toHaveBeenCalledWith({ installId: 'i1', messageId: 'm1', rev: 1, kind: 'shown' })
     expect(deps.setBadge).toHaveBeenCalledWith(3)
     expect(deps.saveReceived).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1', op: 'show', title: 'Hi', body: 'B' }))
     expect(deps.playSound).not.toHaveBeenCalled()
@@ -119,7 +119,7 @@ describe('handlePush', () => {
     await handlePush(reg, msg({ op, mode: 'replace' }), deps)
     expect(reg.showNotification).toHaveBeenCalledTimes(2)
     expect(reg.shown.at(-1).tag).toBe('m1')
-    expect(deps.report).toHaveBeenCalledWith({ installId: 'i1', messageId: 'm1', kind: 'error', detail: 'bad options' })
+    expect(deps.report).toHaveBeenCalledWith({ installId: 'i1', messageId: 'm1', rev: 1, kind: 'error', detail: 'bad options' })
     expect(kinds(deps)).toEqual(['error'])
   })
 
@@ -142,7 +142,7 @@ describe('handlePush', () => {
 
 describe('handleClick', () => {
   const click = async (url, action = '') => {
-    const n = { data: { id: 'm1', installId: 'i1', url }, close: vi.fn() }
+    const n = { data: { id: 'm1', installId: 'i1', rev: 2, url }, close: vi.fn() }
     const deps = { report: vi.fn(reject), openUrl: vi.fn(async () => {}) }
     await handleClick(n, action, deps)
     expect(n.close).toHaveBeenCalled()
@@ -151,7 +151,7 @@ describe('handleClick', () => {
 
   test('reports the action and opens the URL', async () => {
     const deps = await click('/app/?a=1#b', 'yes')
-    expect(deps.report).toHaveBeenCalledWith({ installId: 'i1', messageId: 'm1', kind: 'clicked', detail: 'yes' })
+    expect(deps.report).toHaveBeenCalledWith({ installId: 'i1', messageId: 'm1', rev: 2, kind: 'clicked', detail: 'yes' })
     expect(deps.openUrl).toHaveBeenCalledWith('/app/?a=1#b')
   })
 

@@ -63,6 +63,6 @@ self.addEventListener('notificationclick', (event) => {
 })
 
 self.addEventListener('notificationclose', (event) => {
-  const { id, installId } = event.notification.data || {}
-  event.waitUntil(report({ installId, messageId: id, kind: 'closed' }).catch(() => {}))
+  const { id, installId, rev } = event.notification.data || {}
+  event.waitUntil(report({ installId, messageId: id, rev, kind: 'closed' }).catch(() => {}))
 })

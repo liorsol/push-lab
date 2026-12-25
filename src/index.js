@@ -54,11 +54,12 @@ async function register(request, env, now) {
 }
 
 async function event(request, env, now) {
-  const { installId, messageId, kind, detail } = await readBody(request)
+  const { installId, messageId, rev, kind, detail } = await readBody(request)
   if (!isUuid(installId) || !['shown', 'edited', 'deleted', 'clicked', 'closed', 'error'].includes(kind)) return bad()
   if (messageId == null ? kind !== 'error' : !isUuid(messageId)) return bad()
+  if (rev !== undefined && !isInt(rev, Number.MAX_SAFE_INTEGER)) return bad()
   try {
-    await store.logEvents(env, [{ kind, installId, messageId, detail: typeof detail === 'string' ? detail.slice(0, 200) : undefined }], now)
+    await store.logEvents(env, [{ kind, installId, messageId, detail: { rev, detail: typeof detail === 'string' ? detail.slice(0, 200) : undefined } }], now)
   } catch (e) {
     // a phone has nothing to do about the cap
     if (!(e instanceof store.DailyLimit)) throw e

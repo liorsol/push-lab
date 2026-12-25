@@ -34,7 +34,7 @@ async function show(reg, ...attempts) {
 
 export async function handlePush(reg, payload, { report, setBadge, saveReceived, playSound }) {
   const { op, mode, id, installId, rev, title, body, options = {} } = payload || {}
-  const ids = { installId, messageId: id }
+  const ids = { installId, messageId: id, rev }
   const fail = (e) => safe(() => report({ ...ids, kind: 'error', detail: String(e?.message ?? e).slice(0, 200) }))
   const generic = ['Push lab', { body: 'A notification arrived', icon: ICON }]
 
@@ -77,10 +77,10 @@ function samePath(url) {
 
 export async function handleClick(notification, action, { report, openUrl }) {
   notification.close()
-  const { id, installId, url } = notification.data || {}
+  const { id, installId, rev, url } = notification.data || {}
   // openUrl starts first: opening a window needs the tap's activation, which a slow report would use up
   await Promise.all([
     safe(() => openUrl(samePath(url))),
-    safe(() => report({ installId, messageId: id, kind: 'clicked', ...(action && { detail: action }) })),
+    safe(() => report({ installId, messageId: id, rev, kind: 'clicked', ...(action && { detail: action }) })),
   ])
 }
